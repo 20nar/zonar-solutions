@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zonar Solutions — Offline-First AI Applications &amp; Peak Craft</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+    :root {
+      --vermilion: #ff5b45;
+      --vermilion-soft: #ff7d6b;
+      --obsidian: #09090b;
+      --ink: #18181b;
+      --ink-muted: #27272a;
+      --ember: #9a3412;
+      --ember-text: #fff7ed;
+      --paper: #f4f4f5;
+      --sage: #92b4a7;
+      --cream: #f3f9d2;
+      --font-display: 'Orbitron', 'Eurostile', 'Rajdhani', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease-expo: cubic-bezier(0.76, 0, 0.24, 1);
+      --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background-color: var(--vermilion); color: var(--ink); font-family: var(--font-display); -webkit-font-smoothing: antialiased; overflow-x: hidden; max-width: 100vw; }
+    body { background-color: var(--vermilion); color: var(--ink); font-family: var(--font-display); overflow-x: hidden; max-width: 100vw; min-height: 100vh; cursor: none; }
+    ::selection { background-color: var(--ink); color: var(--vermilion); }
+    a, button, input, textarea { font-family: inherit; color: inherit; cursor: none; }
+    button { background: none; border: none; }
+    a { text-decoration: none; }
+
+    @media (hover: none), (pointer: coarse) {
+      body, a, button, input, textarea { cursor: auto; }
+      .cursor-lens, .cursor-crosshair { display: none !important; }
+    }
+
+    /* Custom Difference-Lens + Spinning Crosshair Cursor */
+    .cursor-lens { position: fixed; inset: 0; pointer-events: none; z-index: 900; background-color: var(--vermilion); mix-blend-mode: difference; clip-path: circle(48px at -200px -200px); opacity: 0; transition: opacity 0.25s ease; will-change: clip-path; }
+    .cursor-lens.is-active { opacity: 1; }
+    .cursor-lens.is-hidden { opacity: 0 !important; }
+    .cursor-crosshair { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 901; mix-blend-mode: difference; opacity: 0; transition: opacity 0.25s ease; will-change: transform; }
+    .cursor-crosshair.is-active { opacity: 1; }
+    .cursor-crosshair.is-hidden { opacity: 0 !important; }
+    .cursor-crosshair svg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); animation: spin-crosshair 12s linear infinite; }
+    @keyframes spin-crosshair { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+    .grain-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 2; }
+    .grain-overlay::after { content: ''; position: absolute; inset: -200%; width: 400%; height: 400%; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); opacity: 0.14; mix-blend-mode: soft-light; animation: grain-shift 8s steps(10) infinite; }
+    @keyframes grain-shift { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-12%, 6%); } 50% { transform: translate(-8%, 14%); } 75% { transform: translate(10%, -8%); } }
+
+    .top-blur-mask { position: fixed; top: 0; left: 0; width: 100%; height: 6.5rem; z-index: 100; pointer-events: none; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); mask-image: linear-gradient(to bottom, black 25%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 25%, transparent 100%); transition: opacity 0.6s ease; }
+    .top-blur-mask.is-clear { opacity: 0; }
+    body[data-nav-tone='dark'] .chrome-tint { color: var(--obsidian); }
+    body[data-nav-tone='light'] .chrome-tint { color: #fafafa; }
+
+    .brand-morph { position: fixed; z-index: 120; top: 4.8rem; left: 1.25rem; font-size: clamp(2.85rem, 13.8vw, 4.75rem); font-weight: 800; letter-spacing: -0.055em; line-height: 0.86; pointer-events: none; max-width: calc(100vw - 2.5rem); transition: top 0.9s var(--ease-expo), left 0.9s var(--ease-expo), transform 0.9s var(--ease-expo), font-size 0.9s var(--ease-expo), color 0.65s ease, opacity 0.3s ease; }
+    @media (min-width: 768px) { .brand-morph { top: 36%; left: 1.75rem; transform: translateY(-50%); font-size: clamp(3.9rem, 8.9vw, 8.2rem); line-height: 1.02; max-width: 94vw; } }
+    .brand-morph.is-scrolled { top: 1.25rem; left: 1.5rem; transform: translateY(0); font-size: 1.5rem; pointer-events: auto; display: inline-flex; align-items: center; gap: 0.65rem; }
+    .brand-morph.is-scrolled:hover { opacity: 0.72; }
+    .brand-dot-break { display: block; }
+    @media (min-width: 768px) { .brand-dot-break { display: none; } }
+    .brand-logo-mark { display: inline-flex; align-items: center; gap: 0.65rem; }
+    .brand-logo-mark svg { width: 2.35rem; height: 2.35rem; display: block; }
+    .brand-logo-sub { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; opacity: 0.75; display: none; }
+    @media (min-width: 640px) { .brand-logo-sub { display: inline-block; } }
+
+    .nav-shell { position: fixed; top: 1rem; right: 1rem; z-index: 130; height: 3rem; display: flex; align-items: center; transition: color 0.65s ease; }
+    @media (min-width: 768px) { .nav-shell { top: 1.4rem; right: 1.75rem; } }
+    .nav-desktop { display: none; align-items: center; gap: 1.75rem; font-size: 0.875rem; font-weight: 600; letter-spacing: -0.02em; text-transform: lowercase; transform-origin: right center; transition: opacity 0.65s var(--ease-expo), transform 0.65s var(--ease-expo); }
+    @media (min-width: 768px) { .nav-desktop { display: flex; } }
+    @media (min-width: 1024px) { .nav-desktop { gap: 2.25rem; font-size: 0.95rem; } }
+    .nav-desktop.is-collapsed { opacity: 0; transform: scale(0.9) translateX(1rem); pointer-events: none; }
+    .nav-link { position: relative; padding: 0.35rem 0.55rem; opacity: 0; transform: translateY(-6px); transition: opacity 0.5s ease, transform 0.5s ease; }
+    .nav-link.is-ready { opacity: 1; transform: translateY(0); }
+    .nav-link::after { content: ''; position: absolute; left: 0.55rem; right: 0.55rem; bottom: 0; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 0.35s var(--ease-expo); }
+    .nav-link:hover::after { transform: scaleX(1); transform-origin: left; }
+
+    .menu-toggle { position: absolute; right: 0; width: 2.75rem; height: 2.75rem; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; transition: opacity 0.6s var(--ease-expo), transform 0.6s var(--ease-expo); }
+    @media (min-width: 768px) { .menu-toggle.is-hidden-desktop { opacity: 0; transform: scale(0.5) translateX(1rem); pointer-events: none; } }
+    .menu-bar { width: 1.5rem; height: 2px; background-color: currentColor; transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease; }
+    .menu-toggle.is-open .menu-bar { background-color: var(--vermilion); }
+    .menu-toggle.is-open .menu-bar:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+    .menu-toggle.is-open .menu-bar:nth-child(2) { opacity: 0; }
+    .menu-toggle.is-open .menu-bar:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+    .menu-curtain { position: fixed; inset: 0; z-index: 125; background-color: var(--obsidian); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.25rem; transform: translateY(-100%); transition: transform 0.55s var(--ease-expo); }
+    .menu-curtain.is-open { transform: translateY(0); }
+    .menu-curtain-nav { display: flex; flex-direction: column; align-items: center; gap: 1.6rem; }
+    .menu-curtain-link { color: var(--vermilion); font-size: clamp(2.1rem, 9.5vw, 4.25rem); font-weight: 800; letter-spacing: -0.04em; text-transform: uppercase; transition: transform 0.3s ease, color 0.3s ease; }
+    .menu-curtain-link:hover { font-style: italic; color: #ffffff; transform: translateX(8px); }
+    .menu-curtain-meta { position: absolute; bottom: 2rem; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(255, 255, 255, 0.38); }
+
+    /* Hero */
+    .hero-section { position: relative; min-height: 100svh; width: 100%; background-color: var(--vermilion); color: var(--obsidian); display: flex; flex-direction: column; justify-content: flex-start; padding: 6.5rem 1.25rem 2.25rem; overflow: hidden; }
+    @media (min-width: 768px) { .hero-section { justify-content: center; padding: 0 1.75rem; } }
+    .hero-canvas { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
+    @media (min-width: 768px) { .hero-canvas { display: block; } }
+    .hero-subtitle-wrap { position: relative; z-index: 45; margin-top: 10.8rem; max-width: 26rem; }
+    @media (min-width: 768px) { .hero-subtitle-wrap { position: absolute; left: 1.75rem; top: 58%; margin-top: 0; max-width: 34rem; } }
+    .hero-subtitle-mobile { font-size: clamp(1.3rem, 5.8vw, 1.85rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--obsidian); }
+    @media (min-width: 768px) { .hero-subtitle-mobile { display: none; } }
+    .hero-lead-note { margin-top: 0.9rem; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.65; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(9, 9, 11, 0.8); max-width: 31rem; }
+    @media (min-width: 768px) { .hero-lead-note { margin-top: 0; font-size: 0.8rem; } }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem; margin-top: 1.45rem; position: relative; z-index: 45; }
+    .btn-primary-dark { display: inline-flex; align-items: center; gap: 0.65rem; padding: 0.85rem 1.55rem; background-color: var(--obsidian); color: var(--vermilion); border: 2px solid var(--obsidian); border-radius: 999px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease; }
+    .btn-primary-dark:hover { transform: translateY(-2px); background-color: transparent; color: var(--obsidian); }
+    .btn-ghost-dark { display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.85rem 1.45rem; background-color: transparent; color: var(--obsidian); border: 2px solid rgba(9, 9, 11, 0.5); border-radius: 999px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; transition: border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease; }
+    .btn-ghost-dark:hover { border-color: var(--obsidian); background-color: rgba(9, 9, 11, 0.08); transform: translateY(-2px); }
+
+    .hero-orbital-cluster { position: relative; margin-top: 2.5rem; display: flex; flex-direction: column; align-items: center; gap: 1.25rem; z-index: 45; opacity: 0; transform: translateY(16px); transition: opacity 0.9s ease, transform 0.9s var(--ease-out-quart); }
+    .hero-orbital-cluster.is-visible { opacity: 1; transform: translateY(0); }
+    @media (min-width: 768px) { .hero-orbital-cluster { position: absolute; right: 3.75rem; bottom: 3.25rem; margin-top: 0; flex-direction: row; align-items: flex-end; gap: 1.75rem; } }
+    .hero-telemetry { display: flex; flex-direction: column; gap: 0.55rem; width: 100%; max-width: 22rem; order: 2; }
+    @media (min-width: 768px) { .hero-telemetry { width: auto; max-width: none; align-items: flex-end; order: 1; } }
+    .telemetry-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; opacity: 0; transition: opacity 0.65s ease; }
+    .telemetry-row.is-visible { opacity: 1; }
+    .telemetry-label { font-family: var(--font-mono); font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.18em; color: rgba(9, 9, 11, 0.68); white-space: nowrap; }
+    @media (min-width: 768px) { .telemetry-label { font-size: 0.72rem; } }
+    .telemetry-value { font-size: 0.88rem; font-weight: 900; letter-spacing: -0.03em; color: var(--obsidian); text-align: right; white-space: nowrap; }
+    @media (min-width: 768px) { .telemetry-value { font-size: 1.15rem; } }
+    @media (min-width: 1024px) { .telemetry-value { font-size: 1.32rem; } }
+
+    .orbital-crest { position: relative; width: 152px; height: 152px; flex-shrink: 0; order: 1; }
+    @media (min-width: 768px) { .orbital-crest { width: 220px; height: 220px; order: 2; } }
+    @media (min-width: 1024px) { .orbital-crest { width: 276px; height: 276px; } }
+    .orbital-core { position: relative; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #27272a 0%, #09090b 70%); border: 3px solid var(--obsidian); box-shadow: 0 24px 60px rgba(9, 9, 11, 0.34); overflow: hidden; display: flex; align-items: center; justify-content: center; transition: transform 0.5s ease; }
+    .orbital-crest:hover .orbital-core { transform: scale(1.03); }
+    .orbital-core-rings { position: absolute; inset: 0; pointer-events: none; }
+    .orbital-core-mark { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0.45rem; color: var(--vermilion); }
+    .orbital-core-mark svg { width: 44%; height: auto; max-width: 96px; }
+    .orbital-core-caption { font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(244, 244, 245, 0.58); }
+    .orbit-container { position: absolute; inset: -18px; pointer-events: none; z-index: 10; }
+    @media (min-width: 768px) { .orbit-container { inset: -24px; } }
+    .orbit-ring-track { position: absolute; inset: 0; border-radius: 50%; border: 2px dashed rgba(9, 9, 11, 0.28); }
+    .orbit-arm { position: absolute; inset: 0; will-change: transform; }
+    .planet { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); width: 30px; height: 30px; border-radius: 50%; background-color: var(--vermilion); border: 2.5px solid var(--obsidian); box-shadow: 0 8px 20px rgba(9, 9, 11, 0.25); display: flex; align-items: center; justify-content: center; }
+    @media (min-width: 768px) { .planet { width: 36px; height: 36px; top: -18px; } }
+    .planet-crosshair { width: 14px; height: 14px; position: relative; }
+    .planet-crosshair::before, .planet-crosshair::after { content: ''; position: absolute; background-color: var(--obsidian); }
+    .planet-crosshair::before { top: 50%; left: 0; right: 0; height: 1.5px; transform: translateY(-50%); }
+    .planet-crosshair::after { left: 50%; top: 0; bottom: 0; width: 1.5px; transform: translateX(-50%); }
+
+    .scroll-cue { display: none; position: absolute; left: 1.75rem; bottom: 2.25rem; align-items: center; gap: 0.75rem; font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(9, 9, 11, 0.7); z-index: 30; }
+    @media (min-width: 768px) { .scroll-cue { display: flex; } }
+    .scroll-cue-line { width: 2.5rem; height: 1.5px; background-color: var(--obsidian); opacity: 0.55; }
+
+    /* =========================================
+       SECTION 1: SLEEK SIDE-BY-SIDE PRODUCTS
+       ========================================= */
+    .products-section { position: relative; width: 100%; background-color: var(--obsidian); color: #fafafa; padding: 5.5rem 1.25rem 6.5rem; overflow: hidden; }
+    @media (min-width: 768px) { .products-section { padding: 7.5rem 2.5rem 8.5rem; } }
+    .products-ambient { position: absolute; top: -120px; left: 50%; transform: translateX(-50%); width: 920px; height: 460px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 91, 69, 0.1) 0%, transparent 70%); pointer-events: none; }
+    .products-inner { position: relative; z-index: 10; max-width: 1420px; margin: 0 auto; }
+    .products-header { display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 3rem; }
+    @media (min-width: 1024px) { .products-header { flex-direction: row; align-items: flex-end; justify-content: space-between; margin-bottom: 3.75rem; } }
+    .section-eyebrow { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.34em; text-transform: uppercase; opacity: 0.68; margin-bottom: 1rem; display: block; }
+    .products-eyebrow { color: var(--vermilion); opacity: 1; }
+    .products-heading { font-size: clamp(2.45rem, 6.2vw, 5.1rem); font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -0.05em; line-height: 0.86; color: #ffffff; }
+    .products-heading span { color: var(--vermilion); }
+    .products-subtitle { font-family: system-ui, -apple-system, sans-serif; font-size: 0.98rem; line-height: 1.6; color: rgba(244, 244, 245, 0.68); max-width: 28rem; }
+
+    .products-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; align-items: stretch; }
+    @media (min-width: 720px) { .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem; } }
+
+    .product-card {
+      position: relative; display: flex; flex-direction: column; border-radius: 1.5rem;
+      background: linear-gradient(180deg, #16161b 0%, #0e0e12 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 20px 50px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      transition: transform 0.4s var(--ease-out-quart), border-color 0.35s ease, box-shadow 0.4s ease;
+    }
+    .product-card:hover { transform: translateY(-6px); border-color: rgba(255, 91, 69, 0.6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 28px 65px rgba(0, 0, 0, 0.65); }
+
+    .product-media { position: relative; width: 100%; aspect-ratio: 16 / 10; background: #0a0a0d; border-bottom: 1px solid rgba(255, 255, 255, 0.07); overflow: hidden; }
+    .product-media img, .product-media video { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s var(--ease-out-quart); }
+    .product-card:hover .product-media img, .product-card:hover .product-media video { transform: scale(1.04); }
+    .media-corner-badge { position: absolute; top: 0.8rem; right: 0.8rem; z-index: 4; display: inline-flex; align-items: center; gap: 0.38rem; padding: 0.28rem 0.62rem; border-radius: 999px; background: rgba(9, 9, 11, 0.78); border: 1px solid rgba(255, 255, 255, 0.12); backdrop-filter: blur(8px); font-family: var(--font-mono); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--sage); }
+    .media-corner-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sage); }
+
+    .vis-diary { position: relative; width: 100%; height: 100%; overflow: hidden; background: linear-gradient(180deg, #fff8ef 0%, #f9dcc0 100%); }
+    .vis-diary-canyon { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.8s var(--ease-out-quart), filter 0.7s ease; }
+    .product-card:hover .vis-diary-canyon { transform: scale(1.04); filter: saturate(1.08) contrast(1.03); }
+    .vis-diary-twilight { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16, 28, 72, 0.42) 0%, rgba(141, 72, 66, 0.14) 55%, transparent 100%); opacity: 0; transition: opacity 0.65s ease; pointer-events: none; }
+    .product-card:hover .vis-diary-twilight { opacity: 1; }
+    .vis-diary-cloud { position: absolute; top: 14%; left: -18%; width: 78px; height: 22px; border-radius: 999px; background: rgba(255, 252, 245, 0.72); filter: blur(1px); animation: cloud-drift 18s linear infinite; pointer-events: none; }
+    .vis-diary-cloud--2 { top: 26%; width: 56px; height: 16px; opacity: 0.55; animation-duration: 25s; animation-delay: -9s; }
+    @keyframes cloud-drift { from { transform: translateX(0); } to { transform: translateX(520px); } }
+    .vis-diary-icon-badge { position: absolute; top: 0.75rem; left: 0.8rem; z-index: 5; width: 38px; height: 38px; border-radius: 0.68rem; overflow: hidden; border: 1.5px solid rgba(255, 255, 255, 0.65); box-shadow: 0 8px 20px rgba(8, 24, 58, 0.35); background: #071739; }
+    .vis-diary-icon-badge svg { width: 100%; height: 100%; display: block; }
+    .vis-diary-stage { position: relative; z-index: 4; width: 100%; height: 100%; padding: 3.35rem 0.95rem 0.8rem; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.5rem; }
+    .vis-diary-sheet { position: relative; background: rgba(255, 250, 242, 0.94); border: 1px solid rgba(141, 72, 66, 0.2); border-radius: 0.95rem; padding: 0.75rem 3.4rem 0.75rem 0.88rem; box-shadow: 0 12px 26px rgba(45, 25, 18, 0.22); backdrop-filter: blur(6px); animation: float-card 5.5s ease-in-out infinite; }
+    @keyframes float-card { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    .vis-diary-top { display: flex; align-items: center; gap: 0.45rem; font-family: var(--font-mono); font-size: 0.55rem; font-weight: 700; letter-spacing: 0.14em; color: #b5543e; margin-bottom: 0.32rem; }
+    .vis-diary-lines { font-family: system-ui, -apple-system, sans-serif; font-size: 0.74rem; font-weight: 500; line-height: 1.42; color: #2b211e; }
+    .vis-cursor-blink { display: inline-block; width: 2px; height: 0.85em; background: #fa795d; vertical-align: middle; margin-left: 2px; animation: blink-caret 1s steps(2) infinite; }
+    @keyframes blink-caret { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    .vis-diary-sticker { position: absolute; right: -6px; bottom: -8px; width: 56px; height: 56px; transform: rotate(7deg); filter: drop-shadow(0 6px 10px rgba(24, 16, 12, 0.34)); transition: transform 0.4s var(--ease-out-quart); pointer-events: none; }
+    .product-card:hover .vis-diary-sticker { transform: rotate(-4deg) scale(1.1) translateY(-4px); }
+    .vis-diary-orb-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.4rem 0.68rem; border-radius: 999px; background: rgba(15, 22, 42, 0.82); border: 1px solid rgba(255, 255, 255, 0.16); backdrop-filter: blur(8px); font-family: var(--font-mono); font-size: 0.55rem; font-weight: 700; letter-spacing: 0.12em; color: #fff4e0; }
+    .vis-diary-orb { display: inline-flex; align-items: center; gap: 0.38rem; }
+    .vis-diary-orb-dot { width: 8px; height: 8px; border-radius: 50%; background: #fa795d; box-shadow: 0 0 0 3px rgba(250, 121, 93, 0.28); animation: orb-breathe 2.4s ease-in-out infinite; }
+    @keyframes orb-breathe { 0%, 100% { transform: scale(0.95); opacity: 0.9; } 50% { transform: scale(1.15); opacity: 1; } }
+
+    .vis-eloquent { position: relative; width: 100%; height: 100%; padding: 2.8rem 1rem 0.85rem; background: radial-gradient(circle at 82% 16%, rgba(255, 91, 69, 0.2) 0%, #101014 64%); display: flex; flex-direction: column; justify-content: flex-end; gap: 0.55rem; }
+    .vis-eloquent-card { background: rgba(24, 24, 29, 0.92); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.9rem; padding: 0.78rem 0.9rem; display: flex; flex-direction: column; gap: 0.45rem; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42); }
+    .vis-eloquent-raw { font-family: system-ui, -apple-system, sans-serif; font-size: 0.72rem; line-height: 1.4; color: rgba(244, 244, 245, 0.46); }
+    .vis-diff-del { text-decoration: line-through; color: rgba(255, 125, 107, 0.72); background: rgba(255, 91, 69, 0.14); padding: 0 0.22rem; border-radius: 0.25rem; }
+    .vis-eloquent-clean { font-family: system-ui, -apple-system, sans-serif; font-size: 0.78rem; font-weight: 600; line-height: 1.42; color: #f4f4f5; }
+    .vis-diff-add { color: #d4ebe2; background: rgba(146, 180, 167, 0.18); padding: 0.04rem 0.3rem; border-radius: 0.25rem; }
+    .vis-eloquent-floaty { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.44rem 0.75rem; border-radius: 999px; background: rgba(9, 9, 11, 0.85); border: 1px solid rgba(255, 91, 69, 0.32); font-family: var(--font-mono); font-size: 0.56rem; font-weight: 700; letter-spacing: 0.12em; color: rgba(244, 244, 245, 0.86); }
+    .vis-eq-bars { display: inline-flex; align-items: center; gap: 2.5px; height: 12px; }
+    .vis-eq-bars span { width: 2.5px; border-radius: 2px; background: var(--vermilion); animation: eq-bounce 1.2s ease-in-out infinite; }
+    .vis-eq-bars span:nth-child(2) { animation-delay: 0.18s; }
+    .vis-eq-bars span:nth-child(3) { animation-delay: 0.36s; }
+    .vis-eq-bars span:nth-child(4) { animation-delay: 0.54s; }
+    @keyframes eq-bounce { 0%, 100% { height: 4px; opacity: 0.6; } 50% { height: 12px; opacity: 1; } }
+
+    .vis-surf { position: relative; width: 100%; height: 100%; padding: 2.7rem 0.95rem 0.85rem; background: radial-gradient(circle at 50% 35%, #1d1e26 0%, #09090b 75%); display: flex; flex-direction: column; justify-content: space-between; }
+    .vis-surf-svg { width: 100%; height: 112px; display: block; }
+    .surf-flow-dash { stroke-dasharray: 6 6; animation: surf-dash 1.8s linear infinite; }
+    @keyframes surf-dash { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+    .vis-surf-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.44rem 0.72rem; border-radius: 0.65rem; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.09); font-family: var(--font-mono); font-size: 0.56rem; font-weight: 700; letter-spacing: 0.12em; color: rgba(244, 244, 245, 0.82); }
+
+    /* Big Privacy Slogan Banner */
+    .slogan-banner { width: 100%; background: var(--obsidian); border-top: 2px solid rgba(255, 91, 69, 0.35); border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding: 3.25rem 1.25rem; text-align: center; position: relative; overflow: hidden; }
+    @media (min-width: 768px) { .slogan-banner { padding: 4.5rem 2.5rem; } }
+    .slogan-kicker { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.32em; text-transform: uppercase; color: var(--vermilion); margin-bottom: 0.9rem; display: block; }
+    .slogan-headline { font-size: clamp(2rem, 5.8vw, 4.85rem); font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -0.045em; line-height: 0.94; color: #ffffff; max-width: 1200px; margin: 0 auto 1rem; }
+    .slogan-headline span { color: var(--vermilion); }
+    .slogan-sub { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(244, 244, 245, 0.65); }
+
+    /* PocketDex Material 3 True Dashboard Visual */
+    .vis-pocketdex { position: relative; width: 100%; height: 100%; padding: 2.35rem 0.85rem 0.75rem; background: linear-gradient(180deg, #141218 0%, #1d1b20 100%); color: #e6e0e9; display: flex; flex-direction: column; justify-content: space-between; gap: 0.45rem; }
+    .vis-pdex-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; }
+    .vis-pdex-stat { background: #2b2930; border: 1px solid rgba(208, 188, 255, 0.16); border-radius: 0.65rem; padding: 0.42rem 0.35rem; text-align: center; }
+    .vis-pdex-num { font-family: var(--font-display); font-size: 0.88rem; font-weight: 800; color: #d0bcff; line-height: 1.1; }
+    .vis-pdex-lbl { font-family: var(--font-mono); font-size: 0.46rem; letter-spacing: 0.08em; text-transform: uppercase; color: #cac4d0; margin-top: 0.15rem; }
+    .vis-pdex-sections { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
+    .vis-pdex-pill { background: #211f26; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.65rem; padding: 0.48rem 0.4rem; font-family: system-ui, -apple-system, sans-serif; font-size: 0.64rem; font-weight: 700; color: #f3edf7; text-align: center; }
+    .vis-pdex-pill span { display: block; font-family: var(--font-mono); font-size: 0.45rem; font-weight: 600; color: #92b4a7; margin-top: 0.14rem; letter-spacing: 0.08em; }
+    .vis-pdex-bar { display: flex; align-items: center; justify-content: space-between; padding: 0.36rem 0.68rem; border-radius: 999px; background: rgba(208, 188, 255, 0.12); border: 1px solid rgba(208, 188, 255, 0.28); font-family: var(--font-mono); font-size: 0.52rem; font-weight: 700; letter-spacing: 0.1em; color: #eaddff; }
+
+    /* Wrap Anything Visual */
+    .vis-wrap { position: relative; width: 100%; height: 100%; padding: 2.55rem 0.95rem 0.8rem; background: linear-gradient(180deg, #fafafa 0%, #ececee 100%); color: #09090b; display: flex; flex-direction: column; justify-content: space-between; gap: 0.5rem; }
+    .vis-wrap-editorial { background: #ffffff; border: 1.5px solid #18181b; border-radius: 0.85rem; padding: 0.72rem 0.85rem; box-shadow: 4px 4px 0 rgba(9, 9, 11, 0.12); display: flex; flex-direction: column; gap: 0.4rem; }
+    .vis-wrap-top { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 0.54rem; font-weight: 700; letter-spacing: 0.14em; color: #52525b; }
+    .vis-wrap-title { font-family: system-ui, -apple-system, sans-serif; font-size: 0.82rem; font-weight: 800; letter-spacing: -0.02em; color: #09090b; }
+    .vis-wrap-mosaic { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem; }
+    .vis-wrap-tile { height: 22px; border-radius: 0.25rem; background: linear-gradient(135deg, #27272a, #52525b); }
+    .vis-wrap-tile:nth-child(2) { background: linear-gradient(135deg, #18181b, #3f3f46); }
+    .vis-wrap-tile:nth-child(3) { background: linear-gradient(135deg, #52525b, #a1a1aa); }
+    .vis-wrap-tile:nth-child(4) { background: linear-gradient(135deg, #09090b, #27272a); }
+    .vis-wrap-arch { display: flex; align-items: center; justify-content: space-between; padding: 0.38rem 0.72rem; border-radius: 999px; background: #09090b; color: #fafafa; font-family: var(--font-mono); font-size: 0.54rem; font-weight: 700; letter-spacing: 0.12em; }
+
+    .lab-strip { margin-top: 2rem; padding: 1.2rem 1.4rem; border-radius: 1.25rem; background: rgba(255, 255, 255, 0.028); border: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; gap: 1rem; }
+    @media (min-width: 960px) { .lab-strip { flex-direction: row; align-items: center; justify-content: space-between; padding: 1.15rem 1.6rem; } }
+    .lab-strip-label { font-family: var(--font-mono); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--vermilion); white-space: nowrap; }
+    .lab-strip-items { display: flex; flex-direction: column; gap: 0.75rem; flex: 1; }
+    @media (min-width: 720px) { .lab-strip-items { flex-direction: row; gap: 1.5rem; } }
+    .lab-item { display: flex; align-items: baseline; gap: 0.65rem; flex: 1; }
+    .lab-item-name { font-size: 0.82rem; font-weight: 800; text-transform: uppercase; letter-spacing: -0.02em; color: #ffffff; white-space: nowrap; }
+    .lab-item-blurb { font-family: system-ui, -apple-system, sans-serif; font-size: 0.8rem; line-height: 1.45; color: rgba(244, 244, 245, 0.62); }
+    .lab-strip-cta { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #f4f4f5; white-space: nowrap; padding: 0.55rem 0.95rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); transition: border-color 0.2s ease, color 0.2s ease; }
+    .lab-strip-cta:hover { border-color: var(--vermilion); color: var(--vermilion); }
+
+    .product-body { padding: 1.4rem 1.45rem 1.5rem; display: flex; flex-direction: column; flex: 1; }
+    .product-meta { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.75rem; font-family: var(--font-mono); font-size: 0.64rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
+    .product-cat { color: rgba(244, 244, 245, 0.52); }
+    .product-status { padding: 0.22rem 0.6rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); color: rgba(244, 244, 245, 0.78); font-size: 0.58rem; letter-spacing: 0.16em; }
+    .product-status--flagship { border-color: rgba(255, 91, 69, 0.55); background: rgba(255, 91, 69, 0.12); color: var(--vermilion); }
+    .product-title { font-size: clamp(1.45rem, 2.2vw, 1.85rem); font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -0.04em; line-height: 1.05; color: #ffffff; margin-bottom: 0.7rem; }
+    .product-desc { font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; line-height: 1.6; color: rgba(244, 244, 245, 0.72); margin-bottom: 1.25rem; }
+    .product-tags { display: flex; flex-wrap: wrap; gap: 0.42rem; margin-bottom: 1.5rem; }
+    .product-tag { font-family: var(--font-mono); font-size: 0.62rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.3rem 0.62rem; border-radius: 0.48rem; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.1); color: rgba(244, 244, 245, 0.8); }
+    .product-actions { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.07); }
+    .playstore-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.65rem; padding: 0.82rem 1.1rem; border-radius: 0.85rem; background-color: var(--vermilion); color: var(--obsidian); font-family: var(--font-display); font-size: 0.7rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; transition: transform 0.25s ease, background-color 0.25s ease; }
+    .playstore-btn:hover { transform: translateY(-2px); background-color: #ffffff; color: var(--obsidian); }
+    .playstore-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .card-specs-btn { padding: 0.82rem 0.9rem; border-radius: 0.85rem; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.03); color: rgba(244, 244, 245, 0.82); font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; transition: border-color 0.25s ease, color 0.25s ease; }
+    .card-specs-btn:hover { border-color: var(--vermilion); color: var(--vermilion); }
+
+    /* Pillars */
+    .pillars-section { position: relative; width: 100%; min-height: 100vh; background-color: var(--vermilion); color: var(--obsidian); padding: 5.5rem 1.25rem 6rem; }
+    @media (min-width: 768px) { .pillars-section { padding: 8rem 2rem 9rem; } }
+    .pillars-container { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 3rem; }
+    @media (min-width: 1024px) { .pillars-container { flex-direction: row; align-items: flex-start; gap: 5rem; } }
+    .pillars-sticky { width: 100%; }
+    @media (min-width: 1024px) { .pillars-sticky { width: 42%; position: sticky; top: 30vh; } }
+    .pillars-heading { font-size: clamp(2.85rem, 8.2vw, 6.2rem); font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -0.055em; line-height: 0.82; color: var(--obsidian); margin-bottom: 1.5rem; }
+    .pillars-heading span { display: block; }
+    .pillars-aside { font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.7; max-width: 24rem; opacity: 0.78; }
+    .pillars-list { width: 100%; display: flex; flex-direction: column; }
+    @media (min-width: 1024px) { .pillars-list { width: 58%; } }
+    .pillar-item { position: relative; padding: 2.75rem 0; border-bottom: 1.5px solid rgba(9, 9, 11, 0.16); opacity: 0; transform: translateY(20px); transition: opacity 0.65s ease, transform 0.65s var(--ease-out-quart); }
+    .pillar-item:last-child { border-bottom: none; }
+    .pillar-item.is-visible { opacity: 1; transform: translateY(0); }
+    .pillar-top { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 0.9rem; }
+    .pillar-index { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.2em; opacity: 0.55; }
+    .pillar-title { font-size: clamp(1.95rem, 4.6vw, 3.75rem); font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -0.045em; line-height: 0.9; color: var(--obsidian); }
+    .pillar-desc { font-size: clamp(0.95rem, 1.55vw, 1.25rem); font-weight: 600; line-height: 1.45; color: rgba(9, 9, 11, 0.84); max-width: 44rem; margin-bottom: 1.4rem; }
+    .ticker-wrap { width: 100%; overflow: hidden; mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent); padding: 0.35rem 0; }
+    .ticker-track { display: flex; gap: 0.65rem; width: max-content; animation: ticker-scroll 34s linear infinite; }
+    .pillar-item:hover .ticker-track { animation-play-state: paused; }
+    @keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .ticker-tag { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; padding: 0.42rem 0.8rem; border-radius: 999px; border: 1.5px solid rgba(9, 9, 11, 0.28); background: rgba(9, 9, 11, 0.06); white-space: nowrap; }
+
+    /* Studio */
+    .studio-section { position: relative; min-height: 100vh; width: 100%; background-color: var(--vermilion); color: var(--obsidian); display: flex; align-items: center; padding: 5.5rem 1.25rem; overflow: hidden; border-top: 1.5px solid rgba(9, 9, 11, 0.14); }
+    @media (min-width: 768px) { .studio-section { padding: 7rem 3rem; } }
+    .studio-inner { position: relative; z-index: 10; max-width: 1460px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 3rem; align-items: center; }
+    @media (min-width: 1024px) { .studio-inner { flex-direction: row; justify-content: space-between; gap: 4.5rem; } }
+    .studio-copy { width: 100%; }
+    @media (min-width: 1024px) { .studio-copy { width: 48%; } }
+    .studio-heading { font-size: clamp(2.5rem, 6.2vw, 5.4rem); font-weight: 800; letter-spacing: -0.055em; line-height: 0.86; margin-bottom: 1.75rem; }
+    .studio-paragraphs { display: flex; flex-direction: column; gap: 1.35rem; font-size: clamp(0.95rem, 1.45vw, 1.28rem); font-weight: 600; line-height: 1.42; max-width: 39rem; }
+    .studio-founder-bar { margin-top: 2rem; padding-top: 1.35rem; border-top: 2px solid rgba(9, 9, 11, 0.22); display: flex; flex-wrap: wrap; gap: 1.5rem; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+    .studio-cards-wrap { width: 100%; max-width: 580px; }
+    @media (min-width: 1024px) { .studio-cards-wrap { width: 46%; } }
+    .studio-cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    @media (min-width: 768px) { .studio-cards-grid { gap: 1.65rem; } }
+    .manifesto-card { position: relative; aspect-ratio: 4 / 5; border: 2.5px solid var(--ink); padding: 1rem; display: flex; flex-direction: column; justify-content: space-between; background: transparent; color: var(--ink); box-shadow: 8px 8px 0 0 rgba(24, 24, 27, 0.14); overflow: hidden; transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease; }
+    @media (min-width: 768px) { .manifesto-card { padding: 1.45rem; } }
+    .manifesto-card:hover { background-color: var(--ink); color: var(--vermilion); box-shadow: none; transform: translate(4px, 4px); }
+    .manifesto-card-lens { position: absolute; inset: 0; pointer-events: none; z-index: 5; background-color: var(--vermilion); mix-blend-mode: difference; opacity: 0; transition: opacity 0.25s ease; }
+    .manifesto-card:hover .manifesto-card-lens { opacity: 1; }
+    .manifesto-card-art { width: 100%; height: 76%; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    .manifesto-card-art svg { width: 82%; height: 82%; transition: transform 0.45s var(--ease-out-quart); }
+    .manifesto-card:hover .manifesto-card-art svg { transform: scale(1.06) rotate(4deg); }
+    .manifesto-card-label { font-size: clamp(0.65rem, 1.05vw, 0.88rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; text-transform: uppercase; pointer-events: none; }
+
+    /* Contact */
+    .contact-section { position: relative; min-height: 100vh; width: 100%; background-color: var(--obsidian); color: #ffffff; padding: 5.5rem 1.25rem 4rem; overflow: hidden; }
+    @media (min-width: 768px) { .contact-section { padding: 8rem 2.5rem 5rem; } }
+    .contact-ambient-glow { position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%); width: 760px; height: 760px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 91, 69, 0.1) 0%, transparent 68%); pointer-events: none; }
+    .contact-inner { position: relative; z-index: 10; max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 3.5rem; }
+    .contact-top-grid { display: grid; grid-template-columns: 1fr; gap: 2.5rem; align-items: start; }
+    @media (min-width: 1024px) { .contact-top-grid { grid-template-columns: 0.95fr 1.05fr; gap: 4rem; } }
+    .contact-status { display: inline-block; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.36em; text-transform: uppercase; color: var(--vermilion); margin-bottom: 1rem; }
+    .contact-heading { font-size: clamp(3.2rem, 8.8vw, 7.6rem); font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -0.055em; line-height: 0.82; margin-bottom: 1.5rem; }
+    .contact-heading .muted-word { color: #27272a; }
+    .contact-intro { font-family: system-ui, -apple-system, sans-serif; font-size: 1rem; line-height: 1.65; color: rgba(244, 244, 245, 0.68); max-width: 28rem; margin-bottom: 1.75rem; }
+    .direct-email-pill { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-radius: 1rem; background: rgba(255, 255, 255, 0.03); border: 1px solid #27272a; }
+    .direct-email-addr { font-family: var(--font-mono); font-size: 0.8rem; color: #f4f4f5; }
+    .copy-email-btn { padding: 0.38rem 0.75rem; border-radius: 0.55rem; background: rgba(255, 91, 69, 0.14); border: 1px solid rgba(255, 91, 69, 0.35); color: var(--vermilion); font-family: var(--font-mono); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+    .copy-email-btn:hover { background: var(--vermilion); color: var(--obsidian); }
+
+    .contact-form-card { background: rgba(24, 24, 27, 0.58); border: 1.5px solid #27272a; border-radius: 1.75rem; padding: 1.5rem; backdrop-filter: blur(12px); }
+    @media (min-width: 768px) { .contact-form-card { padding: 2.25rem; } }
+    .topic-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.35rem; }
+    .topic-chip { padding: 0.45rem 0.85rem; border-radius: 999px; border: 1px solid #3f3f46; font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #a1a1aa; transition: all 0.2s ease; }
+    .topic-chip:hover, .topic-chip.is-selected { border-color: var(--vermilion); background: rgba(255, 91, 69, 0.14); color: #ffffff; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1rem; }
+    @media (min-width: 640px) { .form-grid-2 { grid-template-columns: 1fr 1fr; } }
+    .field-group { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 1rem; }
+    .field-label { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #a1a1aa; }
+    .field-input, .field-textarea { width: 100%; background: rgba(9, 9, 11, 0.8); border: 1.5px solid #27272a; border-radius: 0.9rem; padding: 0.85rem 1rem; font-family: system-ui, -apple-system, sans-serif; font-size: 0.92rem; color: #ffffff; outline: none; }
+    .field-input:focus, .field-textarea:focus { border-color: var(--vermilion); box-shadow: 0 0 0 3px rgba(255, 91, 69, 0.15); }
+    .field-textarea { min-height: 128px; resize: vertical; line-height: 1.55; }
+    .form-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.5rem; }
+    .submit-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.65rem; padding: 1rem 2rem; border-radius: 999px; background-color: var(--vermilion); color: #ffffff; font-size: 0.82rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; box-shadow: 0 18px 42px rgba(255, 91, 69, 0.24); transition: transform 0.25s ease; }
+    .submit-btn:hover:not(:disabled) { transform: scale(1.03); }
+    .mailto-fallback-link { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: #a1a1aa; border-bottom: 1px solid #3f3f46; padding-bottom: 2px; }
+    .mailto-fallback-link:hover { color: var(--vermilion); border-color: var(--vermilion); }
+    .form-feedback { margin-top: 1rem; padding: 0.85rem 1rem; border-radius: 0.85rem; font-family: var(--font-mono); font-size: 0.72rem; line-height: 1.55; display: none; }
+    .form-feedback.is-visible { display: block; }
+    .form-feedback.is-success { background: rgba(146, 180, 167, 0.14); border: 1px solid rgba(146, 180, 167, 0.45); color: #d4ebe2; }
+    .form-feedback.is-info { background: rgba(255, 91, 69, 0.14); border: 1px solid rgba(255, 91, 69, 0.45); color: #ffd0c9; }
+
+    .socials-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem; }
+    @media (min-width: 1024px) { .socials-grid { grid-template-columns: repeat(4, 1fr); gap: 1.15rem; } }
+    .social-card { background: rgba(24, 24, 27, 0.48); border: 1px solid #27272a; border-radius: 1.5rem; padding: 1.25rem; min-height: 155px; display: flex; flex-direction: column; justify-content: space-between; transition: border-color 0.35s ease, transform 0.35s var(--ease-out-quart), box-shadow 0.35s ease; }
+    @media (min-width: 768px) { .social-card { border-radius: 2rem; padding: 1.75rem; min-height: 190px; } }
+    .social-card:hover { border-color: var(--vermilion); transform: translateY(-6px); box-shadow: 0 22px 45px rgba(255, 91, 69, 0.12); }
+    .social-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; }
+    .social-icon-box { padding: 0.8rem; border-radius: 0.9rem; background: #18181b; color: #71717a; transition: background-color 0.25s ease, color 0.25s ease; }
+    .social-card:hover .social-icon-box { background: rgba(255, 91, 69, 0.14); color: var(--vermilion); }
+    .social-arrow { color: #3f3f46; transition: color 0.25s ease, transform 0.25s ease; }
+    .social-card:hover .social-arrow { color: var(--vermilion); transform: translate(2px, -2px); }
+    .social-name { font-family: var(--font-mono); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; color: #71717a; margin-bottom: 0.3rem; }
+    .social-label { font-size: 0.88rem; font-weight: 700; color: #d4d4d8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (min-width: 768px) { .social-label { font-size: 1rem; } }
+    .social-card:hover .social-label { color: #ffffff; }
+    .site-footer-bar { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #1f1f23; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: #52525b; }
+
+    /* Modal */
+    .spec-modal-backdrop { position: fixed; inset: 0; z-index: 300; background: rgba(9, 9, 11, 0.82); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: 1.25rem; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+    .spec-modal-backdrop.is-open { opacity: 1; pointer-events: auto; }
+    .spec-modal { width: 100%; max-width: 580px; background: #111114; color: #fafafa; border: 1.5px solid #27272a; border-radius: 1.5rem; padding: 1.75rem; transform: translateY(16px) scale(0.98); transition: transform 0.35s var(--ease-out-quart); }
+    .spec-modal-backdrop.is-open .spec-modal { transform: translateY(0) scale(1); }
+    .spec-modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.25rem; }
+    .spec-close-btn { width: 2.25rem; height: 2.25rem; border-radius: 999px; border: 1px solid #3f3f46; color: #a1a1aa; display: flex; align-items: center; justify-content: center; }
+    .spec-close-btn:hover { border-color: var(--vermilion); color: var(--vermilion); }
+    .spec-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem; margin: 1.25rem 0 1.25rem; }
+    .spec-cell { background: rgba(255, 255, 255, 0.03); border: 1px solid #27272a; border-radius: 0.85rem; padding: 0.85rem; }
+    .spec-cell-k { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase; color: #71717a; margin-bottom: 0.35rem; }
+    .spec-cell-v { font-size: 0.82rem; font-weight: 700; color: #f4f4f5; }
+    .spec-play-note { font-family: var(--font-mono); font-size: 0.7rem; line-height: 1.5; color: var(--sage); padding: 0.7rem 0.9rem; border-radius: 0.75rem; background: rgba(146, 180, 167, 0.09); border: 1px solid rgba(146, 180, 167, 0.25); }
+  </style>
+</head>
+<body data-nav-tone="dark">
+  <div id="cursor-lens" class="cursor-lens" aria-hidden="true"></div>
+  <div id="cursor-crosshair" class="cursor-crosshair" aria-hidden="true">
+    <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+      <line x1="4" y1="4" x2="36" y2="36" stroke="#ff5b45" stroke-width="1.5" stroke-dasharray="3 4" />
+      <line x1="36" y1="4" x2="4" y2="36" stroke="#ff5b45" stroke-width="1.5" stroke-dasharray="3 4" />
+    </svg>
+  </div>
+
+  <div id="top-blur-mask" class="top-blur-mask" aria-hidden="true"></div>
+
+  <header>
+    <a id="brand-morph" href="#top" class="brand-morph chrome-tint" aria-label="Zonar Solutions — Back to top">
+      <span id="brand-morph-content">zonar.solutions</span>
+    </a>
+
+    <div class="nav-shell chrome-tint">
+      <nav id="nav-desktop" class="nav-desktop" aria-label="Primary Navigation">
+        <a href="#apps" class="nav-link" data-cursor-expand>apps</a>
+        <a href="#standard" class="nav-link" data-cursor-expand>standard</a>
+        <a href="#studio" class="nav-link" data-cursor-expand>studio</a>
+        <a href="#contact" class="nav-link" data-cursor-expand>contact</a>
+      </nav>
+      <button id="menu-toggle" type="button" class="menu-toggle is-hidden-desktop" aria-label="Toggle Menu" aria-expanded="false" data-cursor-expand>
+        <span class="menu-bar"></span>
+        <span class="menu-bar"></span>
+        <span class="menu-bar"></span>
+      </button>
+    </div>
+
+    <div id="menu-curtain" class="menu-curtain" aria-hidden="true">
+      <nav class="menu-curtain-nav">
+        <a href="#apps" class="menu-curtain-link" data-cursor-expand>apps</a>
+        <a href="#standard" class="menu-curtain-link" data-cursor-expand>standard</a>
+        <a href="#studio" class="menu-curtain-link" data-cursor-expand>studio</a>
+        <a href="#contact" class="menu-curtain-link" data-cursor-expand>contact</a>
+      </nav>
+      <div class="menu-curtain-meta">ZONAR SOLUTIONS // OFFLINE-FIRST AI STUDIO</div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section id="hero" class="hero-section" data-section-tone="dark">
+      <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Zonar Solutions — Offline-First AI Applications &amp; Peak Craft</h1>
+      <canvas id="hero-physics-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+
+      <div class="hero-subtitle-wrap">
+        <p class="hero-subtitle-mobile">offline ai. peak craft.</p>
+        <p class="hero-lead-note">
+          Independent software studio building on-device AI apps — designed around human rhythm, obsessive visual polish, and direct personal support.
+        </p>
+        <div class="hero-actions">
+          <a href="#apps" class="btn-primary-dark" data-cursor-expand>
+            <span>Explore Apps</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 7h10v10M7 17 17 7" /></svg>
+          </a>
+          <a href="#contact" class="btn-ghost-dark" data-cursor-expand><span>Send a Message</span></a>
+        </div>
+      </div>
+
+      <div id="hero-orbital-cluster" class="hero-orbital-cluster">
+        <div id="hero-telemetry" class="hero-telemetry"></div>
+        <div id="orbital-crest" class="orbital-crest" data-cursor-expand title="Hover to accelerate orbit &amp; reassemble tagline">
+          <div class="orbital-core" style="background: #09090b;"></div>
+          <div class="orbit-container">
+            <div class="orbit-ring-track"></div>
+            <div id="orbit-arm" class="orbit-arm"><div class="planet"><div class="planet-crosshair"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-cue" aria-hidden="true"><span class="scroll-cue-line"></span><span>SCROLL TO PRODUCTS</span></div>
+      <div class="grain-overlay" aria-hidden="true"></div>
+    </section>
+
+    <!-- BIG PRIVACY-FIRST SLOGAN BANNER -->
+    <section class="slogan-banner" data-section-tone="light" aria-label="Core Privacy Promise">
+      <span class="slogan-kicker">LOCAL AI // ZERO CLOUD // 100% PRIVATE</span>
+      <h2 class="slogan-headline">YOUR DATA <span>NEVER</span> LEAVES YOUR DEVICE.</h2>
+      <p class="slogan-sub">True On-Device Intelligence · Airplane-Mode Native · No Subscriptions · No Snooping</p>
+    </section>
+
+    <!-- PRODUCTS FIRST — SIDE BY SIDE SLEEK CARDS -->
+    <section id="apps" class="products-section" data-section-tone="light" aria-label="Zonar Solutions Products">
+      <div class="products-ambient" aria-hidden="true"></div>
+      <div class="products-inner">
+        <div class="products-header">
+          <div>
+            <span class="section-eyebrow products-eyebrow">01 // PRODUCTS</span>
+            <h2 class="products-heading">BUILT FOR YOUR<br /><span>POCKET.</span></h2>
+          </div>
+          <p class="products-subtitle">
+            Private, on-device AI apps engineered to run fast without the cloud. Tap any card to inspect architecture specs, launch live, or grab it for Android.
+          </p>
+        </div>
+        <div id="products-grid" class="products-grid"></div>
+        <div id="lab-strip" class="lab-strip"></div>
+      </div>
+      <div class="grain-overlay" aria-hidden="true"></div>
+    </section>
+
+    <section id="standard" class="pillars-section" data-section-tone="dark">
+      <div class="pillars-container">
+        <div class="pillars-sticky">
+          <span class="section-eyebrow">02 // ZONAR STANDARD</span>
+          <h2 id="pillars-heading" class="pillars-heading">
+            <span id="pillars-h-line1">WHAT WE</span>
+            <span id="pillars-h-line2">STAND FOR.</span>
+          </h2>
+          <p class="pillars-aside">
+            Most AI software trades away privacy, speed, and soul. Zonar Solutions builds the opposite: offline-first tools with unmistakable visual discipline and real humans behind every pixel.
+          </p>
+        </div>
+        <div id="pillars-list" class="pillars-list"></div>
+      </div>
+    </section>
+
+    <section id="studio" class="studio-section" data-section-tone="dark">
+      <div class="studio-inner">
+        <div class="studio-copy">
+          <span class="section-eyebrow">03 // THE STUDIO</span>
+          <h2 id="studio-heading" class="studio-heading">Built Different.</h2>
+          <div class="studio-paragraphs">
+            <p>Zonar Solutions started with a simple conviction: great AI applications should run quietly in your pocket, respect your privacy completely, and feel extraordinary to use every single day.</p>
+            <p>Founded by Zonar Caldera in Tilburg, Netherlands, we pair on-device machine intelligence with Swiss-grade user interface craft. No bloated menus, no forced cloud subscriptions, and no generic AI templates.</p>
+            <p>From flagship releases like Pocket Diary and Wrap Anything to upcoming offline creative tools, every app is backed by direct, thoughtful customer care — because software is a long-term promise to the people who trust it.</p>
+          </div>
+          <div class="studio-founder-bar">
+            <span>FOUNDER // ZONAR CALDERA</span>
+            <span>BASE // TILBURG, NL</span>
+            <span>MODE // OFFLINE-FIRST</span>
+          </div>
+        </div>
+
+        <div class="studio-cards-wrap">
+          <div class="studio-cards-grid">
+            <div class="manifesto-card" data-manifesto-card>
+              <div class="manifesto-card-lens"></div>
+              <div class="manifesto-card-art">
+                <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="6">
+                  <rect x="42" y="88" width="116" height="84" rx="14" /><path d="M68 88 V62 C68 42 82 28 100 28 C118 28 132 42 132 62 V88" />
+                  <circle cx="100" cy="126" r="10" fill="currentColor" /><line x1="100" y1="136" x2="100" y2="154" stroke-linecap="square" />
+                </svg>
+              </div>
+              <p class="manifesto-card-label">100% On-Device Privacy</p>
+            </div>
+            <div class="manifesto-card" data-manifesto-card>
+              <div class="manifesto-card-lens"></div>
+              <div class="manifesto-card-art">
+                <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
+                  <circle cx="100" cy="100" r="18" fill="currentColor" />
+                  <line x1="100" y1="14" x2="100" y2="68" /><line x1="100" y1="132" x2="100" y2="186" />
+                  <line x1="14" y1="100" x2="68" y2="100" /><line x1="132" y1="100" x2="186" y2="100" />
+                  <line x1="39" y1="39" x2="77" y2="77" /><line x1="123" y1="123" x2="161" y2="161" />
+                  <line x1="161" y1="39" x2="123" y2="77" /><line x1="77" y1="123" x2="39" y2="161" />
+                  <line x1="67" y1="20" x2="87" y2="70" /><line x1="113" y1="130" x2="133" y2="180" />
+                  <line x1="133" y1="20" x2="113" y2="70" /><line x1="87" y1="130" x2="67" y2="180" />
+                  <line x1="20" y1="67" x2="70" y2="87" /><line x1="130" y1="113" x2="180" y2="133" />
+                  <line x1="20" y1="133" x2="70" y2="113" /><line x1="130" y1="87" x2="180" y2="67" />
+                </svg>
+              </div>
+              <p class="manifesto-card-label">Peak Visual &amp; UI Craft</p>
+            </div>
+            <div class="manifesto-card" data-manifesto-card>
+              <div class="manifesto-card-lens"></div>
+              <div class="manifesto-card-art">
+                <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="6">
+                  <circle cx="100" cy="100" r="72" /><circle cx="100" cy="100" r="44" stroke-dasharray="10 8" />
+                  <circle cx="100" cy="100" r="14" fill="currentColor" /><circle cx="150" cy="48" r="10" fill="currentColor" />
+                </svg>
+              </div>
+              <p class="manifesto-card-label">User-Centered Design</p>
+            </div>
+            <div class="manifesto-card" data-manifesto-card>
+              <div class="manifesto-card-lens"></div>
+              <div class="manifesto-card-art">
+                <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="miter">
+                  <path d="M28 48 H172 V136 H82 L44 170 V136 H28 Z" />
+                  <path d="M64 84 L90 108 L138 66" stroke-width="8" stroke-linecap="square" />
+                </svg>
+              </div>
+              <p class="manifesto-card-label">Founder-Direct Support</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="grain-overlay" aria-hidden="true"></div>
+    </section>
+
+    <section id="contact" class="contact-section" data-section-tone="light">
+      <div class="contact-ambient-glow" aria-hidden="true"></div>
+      <div class="contact-inner">
+        <div class="contact-top-grid">
+          <div>
+            <span class="contact-status">04 // DIRECT CHANNEL OPEN</span>
+            <h2 class="contact-heading">Let's<br /><span class="muted-word">Talk.</span></h2>
+            <p class="contact-intro">
+              Want early access to Pocket Diary, need support on Wrap Anything, or looking to build a private offline AI product with peak craft? Send a note straight to my inbox.
+            </p>
+            <div class="direct-email-pill">
+              <span class="direct-email-addr">zonar199421@gmail.com</span>
+              <button id="copy-email-btn" type="button" class="copy-email-btn" data-cursor-expand>Copy Email</button>
+            </div>
+          </div>
+
+          <div class="contact-form-card">
+            <div class="topic-chips" id="topic-chips">
+              <button type="button" class="topic-chip is-selected" data-topic="Wrap Anything" data-cursor-expand>Wrap Anything</button>
+              <button type="button" class="topic-chip" data-topic="Pocket Diary" data-cursor-expand>Pocket Diary</button>
+              <button type="button" class="topic-chip" data-topic="Eloquent Edge" data-cursor-expand>Eloquent Edge</button>
+              <button type="button" class="topic-chip" data-topic="Gemma Surf" data-cursor-expand>Gemma Surf</button>
+              <button type="button" class="topic-chip" data-topic="Customer Support" data-cursor-expand>Customer Support</button>
+              <button type="button" class="topic-chip" data-topic="Custom AI App" data-cursor-expand>Custom AI App</button>
+            </div>
+
+            <form id="contact-form" novalidate>
+              <input type="hidden" id="contact-topic" name="topic" value="Wrap Anything" />
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="contact-name">Your Name</label>
+                  <input id="contact-name" name="name" type="text" class="field-input" placeholder="Alex Rivera" required />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="contact-email">Your Email</label>
+                  <input id="contact-email" name="email" type="email" class="field-input" placeholder="alex@domain.com" required />
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="contact-message">Message</label>
+                <textarea id="contact-message" name="message" class="field-textarea" placeholder="Tell me what you're excited about, what app you'd love to try, or how I can help..." required></textarea>
+              </div>
+              <div class="form-actions">
+                <button id="contact-submit-btn" type="submit" class="submit-btn" data-cursor-expand>
+                  <span id="contact-submit-label">Send Message</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 7h10v10M7 17 17 7" /></svg>
+                </button>
+                <a id="mailto-fallback" href="mailto:zonar199421@gmail.com?subject=Zonar%20Solutions%20Inquiry" class="mailto-fallback-link" data-cursor-expand>Or open email app directly</a>
+              </div>
+              <div id="form-feedback" class="form-feedback" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+        </div>
+
+        <div id="socials-grid" class="socials-grid"></div>
+        <footer class="site-footer-bar">
+          <span>&copy; <span id="footer-year">2026</span> ZONAR SOLUTIONS — TILBURG, NETHERLANDS</span>
+          <span>OFFLINE-FIRST AI // ZERO TRACKERS // ZERO COOKIES</span>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <div id="spec-modal-backdrop" class="spec-modal-backdrop" aria-hidden="true">
+    <div class="spec-modal" role="dialog" aria-modal="true" aria-labelledby="spec-modal-title">
+      <div class="spec-modal-head">
+        <div>
+          <span id="spec-modal-code" class="section-eyebrow" style="color:var(--vermilion);opacity:1;margin-bottom:0.4rem;"></span>
+          <h3 id="spec-modal-title" style="font-size:1.85rem;font-weight:900;font-style:italic;letter-spacing:-0.04em;text-transform:uppercase;"></h3>
+        </div>
+        <button id="spec-close-btn" type="button" class="spec-close-btn" aria-label="Close specifications" data-cursor-expand>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <p id="spec-modal-desc" style="font-family:system-ui,sans-serif;font-size:0.92rem;line-height:1.6;color:rgba(244,244,245,0.78);"></p>
+      <div id="spec-modal-grid" class="spec-grid"></div>
+      <p id="spec-play-note" class="spec-play-note"></p>
+      <div style="display:flex;justify-content:flex-end;margin-top:1.1rem;">
+        <button id="spec-request-btn" type="button" class="submit-btn" style="padding:0.8rem 1.5rem;font-size:0.74rem;" data-cursor-expand>
+          <span>Notify Me on Play Store Launch</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 7h10v10M7 17 17 7" /></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STUDIO_CONFIG = {
+      brandName: "zonar.solutions",
+      tagline: "private ai. zero cloud.",
+      email: "zonar199421@gmail.com",
+      socials: [
+        { name: "Email", label: "zonar199421@gmail.com", href: "mailto:zonar199421@gmail.com", icon: "mail" },
+        { name: "GitHub", label: "20nar", href: "https://github.com/20nar", icon: "github" },
+        { name: "LinkedIn", label: "zonar-caldera", href: "https://www.linkedin.com/in/zonar-caldera-236606276", icon: "linkedin" },
+        { name: "Founder Portfolio", label: "zonar.vercel.app", href: "https://zonar.vercel.app/", icon: "globe" },
+      ],
+      heroTelemetry: [
+        { label: "Headquarters", value: "Tilburg, Netherlands" },
+        { label: "Architecture", value: "100% Offline Local AI" },
+        { label: "Promise", value: "Zero Cloud · Private" },
+      ],
+    };
+
+    const APPS = [
+      {
+        id: 4, code: "01", status: "LIVE NOW", category: "OFFLINE ARCHIVE STUDIO", title: "WRAP ANYTHING",
+        description: "Spotify Wrapped for your WhatsApp chats & camera roll — 100% offline. On-device EmbeddingGemma 2 embeds every message & photo while a 4-agent Gemma 4 team dissects each week into a monochrome editorial timeline. 2 free wraps, €3.99 Pro forever.",
+        tags: ["Gemma 4 E2B", "EmbeddingGemma 2", "4-Agent Weekly AI", "Web & Android APK"],
+        webAppUrl: "./wrap-anything/index.html",
+        apkUrl: "https://drive.google.com/file/d/1-YeAvEv7HexB5puYKWg5YvvqfMnkQu52/view",
+        playStoreUrl: "", image: "", video: "", visualType: "wrap-anything",
+        specs: { platforms: "Web App (Live) & Android APK", aiEngine: "Gemma 4 E2B-it + EmbeddingGemma 2", features: "4-Agent Weekly Dissection, 188° Sunburst Arch & 9:16 Wrap Cards", privacy: "100% Offline · Zero Cloud Uploads" },
+      },
+      {
+        id: 5, code: "02", status: "LIVE NOW", category: "PERSONAL AI VAULT", title: "POCKETDEX",
+        description: "Your private Material 3 on-device AI dashboard for Android. Organize Images, Transcripts, Chats, and Memories in one unified offline workspace powered by local Gemma 3 1B (LiteRT-LM) — zero cloud accounts, zero trackers.",
+        tags: ["Material 3 UI", "Gemma 3 1B Offline", "Voice Transcriptions", "Image Collections"],
+        apkUrl: "https://drive.google.com/file/d/1sEMNepdQUIV3hUUep3lJAu4aKs81KvMJ/view",
+        playStoreUrl: "", image: "", video: "", visualType: "pocketdex",
+        specs: { platforms: "Android APK (v1.0.0 Material)", aiEngine: "Gemma 3 1B-it INT4 (LiteRT-LM)", features: "Dashboard Stats, Chat, Transcriptions, Memories & Collections", privacy: "100% On-Device · First-Run Local Model Gate" },
+      },
+      {
+        id: 1, code: "03", status: "COMING SOON", category: "OFFLINE AI JOURNAL", title: "POCKET DIARY",
+        description: "A serene, private visual sanctuary for your thoughts and memories. Speak freely while on-device Gemma 4 shapes your voice into clean entries, turns photos into die-cut scrapbook stickers, and exports printable PDF books — 100% offline.",
+        tags: ["Gemma 4 Offline", "Voice-to-Diary", "Die-Cut Stickers", "PDF Book Export"],
+        playStoreUrl: "", image: "", video: "", visualType: "pocket-diary",
+        specs: { platforms: "Android (Google Play)", aiEngine: "On-Device Gemma 4 (LiteRT-LM)", features: "Voice Capture, Die-Cut Stickers & Canyon Sky", privacyBackup: "100% Offline · Local ZIP & Printable PDF" },
+      },
+      {
+        id: 2, code: "04", status: "ANDROID & MACOS", category: "VOICE WRITING AI", title: "ELOQUENT EDGE",
+        description: "System-wide offline voice dictation and AI writing canvas for Android and macOS. Tap the floating button or keyboard anywhere to remove filler words, polish tone, and apply live voice edits with custom vocabulary — completely on-device.",
+        tags: ["Gemma 4 Voice", "Floating Keyboard", "Word Diffs", "Android & macOS"],
+        playStoreUrl: "", image: "", video: "", visualType: "eloquent-edge",
+        specs: { platforms: "Android (Keyboard + Floaty) & macOS", aiEngine: "On-Device Gemma 4 Voice Canvas", features: "Filler Removal, Tone Polish & Custom Dictionary", privacy: "100% Local Processing · Zero Cloud Uploads" },
+      },
+    ];
+
+    const LAB_PROJECTS = [
+      { name: "Second Brain", blurb: "Turns incoming Android notifications into private local action stacks with semantic search." },
+      { name: "LAIO+ Research", blurb: "Citation-locked, auditable evidence synthesis built for investigative and compliance teams." },
+    ];
+
+    const PILLARS = [
+      { index: "01", title: "Offline-First AI", desc: "Intelligence that lives directly on your device. No spinning loaders, no cloud surveillance, no subscriptions just to read your own thoughts. Fast in airplane mode, private by architecture.", tags: ["On-Device Inference", "Zero Cloud Snooping", "Encrypted Local Vault", "Airplane-Mode Native", "Sub-50ms Response", "Own Your Data"] },
+      { index: "02", title: "Peak UI & Craft", desc: "Software should feel like a precision instrument, not a cluttered dashboard. Every transition, typographic grid, and haptic detail is deliberately sculpted so opening an app feels genuinely good.", tags: ["Tactile Interfaces", "60fps Motion", "Swiss Typographic Discipline", "Zero Visual Noise", "Fluid Ergonomics", "Meticulous Micro-States"] },
+      { index: "03", title: "User-Centered Design", desc: "AI should hand you quiet superpowers without hijacking your workflow. We design clear guardrails, honest feedback loops, and calm layouts shaped around real human habits.", tags: ["Human Alignment", "Calm Software", "Clear Guardrails", "Accessible by Default", "Intentional Defaults", "Zero Dark Patterns"] },
+      { index: "04", title: "Obsessive Support", desc: "No chatbots trapping you in circles. When you reach out to Zonar Solutions, you talk directly to the builders who wrote the code and care deeply that the app works flawlessly for you.", tags: ["Founder-Direct Replies", "Fast Resolution", "Transparent Roadmap", "Real Human Care", "User-Driven Updates", "Long-Term Craft"] },
+    ];
+
+    const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%&*_';
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const randomChars = (len) => Array.from({ length: len }, () => SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)]).join('');
+
+    async function scrambleElement(el, target, speed = 22) {
+      if (!el) return;
+      for (let p = 0; p < 5; p++) { el.textContent = randomChars(target.length); await sleep(18); }
+      for (let i = 0; i <= target.length; i += Math.max(1, Math.ceil(target.length / 14))) {
+        el.textContent = target.slice(0, i) + randomChars(Math.max(0, target.length - i));
+        await sleep(speed);
+      }
+      el.textContent = target;
+    }
+
+    const PLAY_ICON = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.609 1.814 13.792 12 3.61 22.186a1.98 1.98 0 0 1-.609-1.436V3.25c0-.558.23-1.064.608-1.436zm11.244 11.245 2.747 2.747-10.7 6.088 7.953-8.835zm3.744-1.889 2.38 1.354c.678.386.678 1.366 0 1.752l-2.38 1.354-3.01-3.01 3.01-3.01v1.56zM6.9 2.106l10.7 6.088-2.747 2.747L6.9 2.106z"/></svg>`;
+    const LAUNCH_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7"/></svg>`;
+
+    function initCustomCursor() {
+      if (window.matchMedia('(hover: none), (pointer: coarse)').matches) return;
+      const lens = document.getElementById('cursor-lens'), crosshair = document.getElementById('cursor-crosshair'), crest = document.getElementById('orbital-crest');
+      let active = false, expanded = false, overCard = false, overInput = false, blackHoleLocked = false, smooth = 0.04, radius = 48;
+      const target = { x: -200, y: -200 }, current = { x: -200, y: -200 };
+      if (crest) { const r = crest.getBoundingClientRect(); if (r.width > 0) { current.x = target.x = r.left + r.width / 2; current.y = target.y = r.top + r.height / 2; } }
+      window.addEventListener('mousemove', (e) => {
+        if (!active) { active = true; lens.classList.add('is-active'); crosshair.classList.add('is-active'); smooth = 0.045; setTimeout(() => (smooth = 0.14), 900); }
+        target.x = e.clientX; target.y = e.clientY;
+      });
+      document.addEventListener('mouseleave', () => { lens.classList.remove('is-active'); crosshair.classList.remove('is-active'); active = false; blackHoleLocked = false; });
+      document.addEventListener('mouseover', (e) => {
+        if (e.target.closest('[data-manifesto-card]')) { overCard = true; lens.classList.add('is-hidden'); crosshair.classList.add('is-hidden'); }
+        else if (e.target.closest('input, textarea')) { overInput = true; expanded = false; }
+        else if (e.target.closest('[data-cursor-expand], a, button')) { expanded = true; }
+      });
+      document.addEventListener('mouseout', (e) => {
+        if (e.target.closest('[data-manifesto-card]')) { overCard = false; lens.classList.remove('is-hidden'); crosshair.classList.remove('is-hidden'); }
+        if (e.target.closest('input, textarea')) overInput = false;
+        if (e.target.closest('[data-cursor-expand], a, button')) expanded = false;
+      });
+      const cards = document.querySelectorAll('[data-manifesto-card]');
+      (function loop() {
+        let destX = target.x, destY = target.y;
+        let tr = overInput ? 18 : expanded ? 76 : 48;
+        let lerp = smooth;
+
+        if (active && crest) {
+          const rect = crest.getBoundingClientRect();
+          if (rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight) {
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const holeRadius = rect.width / 2;
+            const dist = Math.hypot(target.x - cx, target.y - cy);
+            const captureRadius = holeRadius * 1.05;
+            const escapeRadius = holeRadius * 1.75;
+
+            if (!blackHoleLocked && dist < captureRadius) {
+              blackHoleLocked = true;
+            } else if (blackHoleLocked && dist > escapeRadius) {
+              blackHoleLocked = false;
+            }
+
+            if (blackHoleLocked) {
+              // Sucked into the black hole with a subtle rubber-band strain as you pull away
+              const pullRatio = Math.min(dist / escapeRadius, 1);
+              const tug = 0.14 + pullRatio * 0.10;
+              destX = cx + (target.x - cx) * tug;
+              destY = cy + (target.y - cy) * tug;
+              tr = 16 + pullRatio * 10;
+              lerp = 0.22;
+            }
+          } else {
+            blackHoleLocked = false;
+          }
+        }
+
+        current.x += (destX - current.x) * lerp; current.y += (destY - current.y) * lerp;
+        radius += (tr - radius) * 0.16;
+        if (!overCard) { lens.style.clipPath = `circle(${radius.toFixed(1)}px at ${current.x.toFixed(1)}px ${current.y.toFixed(1)}px)`; crosshair.style.transform = `translate3d(${current.x.toFixed(1)}px, ${current.y.toFixed(1)}px, 0)`; }
+        cards.forEach((c) => { const l = c.querySelector('.manifesto-card-lens'); if (!l) return; const rect = c.getBoundingClientRect(); l.style.clipPath = `circle(96px at ${(current.x - rect.left).toFixed(1)}px ${(current.y - rect.top).toFixed(1)}px)`; });
+        requestAnimationFrame(loop);
+      })();
+    }
+
+    function initHeaderAndNav() {
+      const brandEl = document.getElementById('brand-morph'), brandContent = document.getElementById('brand-morph-content');
+      const navDesktop = document.getElementById('nav-desktop'), menuToggle = document.getElementById('menu-toggle'), menuCurtain = document.getElementById('menu-curtain'), topBlur = document.getElementById('top-blur-mask');
+      let isScrolled = false, isMenuOpen = false, token = 0;
+      const logoHTML = `<span class="brand-logo-mark"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M15 20 H85 L15 80 H85" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="square" stroke-linejoin="miter"/></svg><span class="brand-logo-sub">SOLUTIONS</span></span>`;
+      const fmtBrand = (t) => { const p = t.split('.'); return p.length === 2 ? `${p[0]}.<br class="brand-dot-break" />${p[1]}` : t; };
+      setTimeout(() => document.querySelectorAll('.nav-link').forEach((l, i) => setTimeout(() => l.classList.add('is-ready'), i * 110)), 320);
+      (async () => {
+        const full = STUDIO_CONFIG.brandName;
+        for (let i = 0; i < 6; i++) { if (isScrolled) return; brandContent.innerHTML = fmtBrand(randomChars(full.length)); await sleep(24); }
+        for (let i = 1; i <= full.length; i++) { if (isScrolled) return; brandContent.innerHTML = fmtBrand(full.slice(0, i) + randomChars(full.length - i)); await sleep(20); }
+        if (!isScrolled) brandContent.innerHTML = fmtBrand(full);
+      })();
+      async function collapseBrand() { const t = ++token; for (let len = STUDIO_CONFIG.brandName.length; len >= 2; len -= 2) { if (t !== token) return; brandContent.textContent = randomChars(len); await sleep(15); } if (t === token) brandContent.innerHTML = logoHTML; }
+      async function expandBrand() { const t = ++token, full = STUDIO_CONFIG.brandName; for (let len = 2; len <= full.length; len += 2) { if (t !== token) return; brandContent.textContent = randomChars(len); await sleep(14); } for (let i = 0; i <= full.length; i += 2) { if (t !== token) return; brandContent.innerHTML = fmtBrand(full.slice(0, i) + randomChars(Math.max(0, full.length - i))); await sleep(15); } if (t === token) brandContent.innerHTML = fmtBrand(full); }
+      const setMenu = (open) => { isMenuOpen = open; menuToggle.classList.toggle('is-open', open); menuCurtain.classList.toggle('is-open', open); if (open) menuToggle.classList.remove('is-hidden-desktop'); else if (!isScrolled) menuToggle.classList.add('is-hidden-desktop'); };
+      menuToggle.addEventListener('click', () => setMenu(!isMenuOpen));
+      document.querySelectorAll('.menu-curtain-link').forEach((l) => l.addEventListener('click', () => setMenu(false)));
+      window.addEventListener('scroll', () => {
+        const next = window.scrollY > 56;
+        if (next !== isScrolled) { isScrolled = next; brandEl.classList.toggle('is-scrolled', isScrolled); navDesktop.classList.toggle('is-collapsed', isScrolled); if (!isMenuOpen) menuToggle.classList.toggle('is-hidden-desktop', !isScrolled); isScrolled ? collapseBrand() : expandBrand(); }
+        topBlur.classList.toggle('is-clear', window.scrollY > window.innerHeight * 0.7);
+      }, { passive: true });
+    }
+
+    function initHeroPhysics() {
+      const canvas = document.getElementById('hero-physics-canvas'), hero = document.getElementById('hero'), ctx = canvas.getContext('2d'), text = STUDIO_CONFIG.tagline;
+      let letters = [], mouse = { x: -1000, y: -1000 }, scattered = false, returning = false, revealed = false;
+      function build() {
+        const rect = hero.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = rect.width * dpr; canvas.height = rect.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const fontSize = Math.min(Math.max(rect.width * 0.028, 26), 42), step = fontSize * 0.72, startX = 34, baseY = rect.height * 0.50;
+        letters = text.split('').map((c, i) => ({ char: c, displayChar: c === ' ' ? ' ' : randomChars(1), originX: startX + i * step, originY: baseY, x: startX + i * step, y: baseY, vx: 0, vy: 0, angle: 0, va: 0, fontSize }));
+      }
+      build(); window.addEventListener('resize', build);
+      (async () => { for (let k = 0; k < 9; k++) { letters.forEach((l) => { if (l.char !== ' ') l.displayChar = randomChars(1); }); await sleep(30); } for (let i = 0; i < letters.length; i++) { letters[i].displayChar = letters[i].char; await sleep(22); } revealed = true; })();
+      window.addEventListener('mousemove', (e) => { const rect = hero.getBoundingClientRect(); mouse.x = e.clientX - rect.left; mouse.y = e.clientY - rect.top; });
+      (function tick() {
+        const rect = hero.getBoundingClientRect(); ctx.clearRect(0, 0, rect.width, rect.height);
+        if (rect.width >= 768 && letters.length) {
+          ctx.font = `700 ${letters[0].fontSize}px Orbitron, sans-serif`; ctx.fillStyle = '#09090b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          let allHome = true;
+          for (const l of letters) {
+            if (l.char === ' ') continue;
+            if (returning) { l.x += (l.originX - l.x) * 0.09; l.y += (l.originY - l.y) * 0.09; l.angle *= 0.91; l.vx = l.vy = l.va = 0; if (Math.hypot(l.originX - l.x, l.originY - l.y) > 0.6) allHome = false; }
+            else if (revealed) {
+              const dx = l.x - mouse.x, dy = l.y - mouse.y, dist = Math.hypot(dx, dy);
+              if (dist < 62 && dist > 0.1) { scattered = true; const f = ((62 - dist) / 62) * 3.4; l.vx += (dx / dist) * f; l.vy += (dy / dist) * f; l.va += (Math.random() - 0.5) * 0.08; }
+              if (scattered) { l.x += l.vx; l.y += l.vy; l.angle += l.va; l.vx *= 0.965; l.vy *= 0.965; l.va *= 0.95; if (l.x < 28) { l.x = 28; l.vx = Math.abs(l.vx) * 0.85; } if (l.x > rect.width - 28) { l.x = rect.width - 28; l.vx = -Math.abs(l.vx) * 0.85; } if (l.y < 28) { l.y = 28; l.vy = Math.abs(l.vy) * 0.85; } if (l.y > rect.height - 28) { l.y = rect.height - 28; l.vy = -Math.abs(l.vy) * 0.85; } }
+            }
+            ctx.save(); ctx.translate(l.x, l.y); ctx.rotate(l.angle); ctx.fillText(l.displayChar, 0, 0); ctx.restore();
+          }
+          if (returning && allHome) returning = false;
+        }
+        requestAnimationFrame(tick);
+      })();
+      return { reassemble: () => { returning = true; scattered = false; } };
+    }
+
+    function initHeroOrbital(onHover) {
+      const cluster = document.getElementById('hero-orbital-cluster'), tel = document.getElementById('hero-telemetry'), crest = document.getElementById('orbital-crest'), arm = document.getElementById('orbit-arm');
+      tel.innerHTML = STUDIO_CONFIG.heroTelemetry.map((it, i) => `<div class="telemetry-row" data-tr="${i}"><span class="telemetry-label">${it.label}</span><span class="telemetry-value" data-tv="${i}"></span></div>`).join('');
+      setTimeout(() => {
+        cluster.classList.add('is-visible');
+        STUDIO_CONFIG.heroTelemetry.forEach((it, i) => setTimeout(() => { tel.querySelector(`[data-tr="${i}"]`)?.classList.add('is-visible'); scrambleElement(tel.querySelector(`[data-tv="${i}"]`), it.value, 24); }, 260 + i * 170));
+      }, 380);
+      let angle = 0, vel = 360 / 15, hov = false, last = performance.now();
+      crest.addEventListener('mouseenter', () => { hov = true; onHover && onHover(); });
+      crest.addEventListener('mouseleave', () => { hov = false; });
+      (function spin(now) { const dt = Math.min((now - last) / 1000, 0.05); last = now; vel += ((hov ? 360 / 4 : 360 / 15) - vel) * 0.055; angle = (angle + vel * dt) % 360; arm.style.transform = `rotate(${angle.toFixed(2)}deg)`; requestAnimationFrame(spin); })(performance.now());
+    }
+
+    function renderCardMedia(app) {
+      if (app.video) return `<video src="${app.video}" autoplay loop muted playsinline></video><span class="media-corner-badge"><span class="media-corner-dot"></span>OFFLINE</span>`;
+      if (app.image) return `<img src="${app.image}" alt="${app.title}" loading="lazy" /><span class="media-corner-badge"><span class="media-corner-dot"></span>OFFLINE</span>`;
+      if (app.visualType === 'pocketdex') {
+        return `<div class="vis-pocketdex">
+          <div class="vis-pdex-stats">
+            <div class="vis-pdex-stat"><div class="vis-pdex-num">142</div><div class="vis-pdex-lbl">Images</div></div>
+            <div class="vis-pdex-stat"><div class="vis-pdex-num">38</div><div class="vis-pdex-lbl">Transcripts</div></div>
+            <div class="vis-pdex-stat"><div class="vis-pdex-num">24</div><div class="vis-pdex-lbl">Chats</div></div>
+            <div class="vis-pdex-stat"><div class="vis-pdex-num">89</div><div class="vis-pdex-lbl">Memories</div></div>
+          </div>
+          <div class="vis-pdex-sections">
+            <div class="vis-pdex-pill">Chat<span>LOCAL GEMMA</span></div>
+            <div class="vis-pdex-pill">Transcriptions<span>VOICE NOTES</span></div>
+            <div class="vis-pdex-pill">Collections<span>IMAGE VAULT</span></div>
+          </div>
+          <div class="vis-pdex-bar"><span>MATERIAL 3 · GEMMA 3 1B INT4</span><span style="color:var(--sage);">0KB CLOUD</span></div>
+        </div><span class="media-corner-badge"><span class="media-corner-dot"></span>LIVE APK</span>`;
+      }
+      if (app.visualType === 'wrap-anything') {
+        return `<div class="vis-wrap">
+          <div class="vis-wrap-editorial">
+            <div class="vis-wrap-top"><span>WEEK 14 · 4-AGENT DISSECTION</span><span>✦ KEY</span></div>
+            <div class="vis-wrap-title">WhatsApp + Photo Archive — Wrapped Offline</div>
+            <div class="vis-wrap-mosaic">
+              <div class="vis-wrap-tile"></div><div class="vis-wrap-tile"></div><div class="vis-wrap-tile"></div><div class="vis-wrap-tile"></div>
+            </div>
+          </div>
+          <div class="vis-wrap-arch"><span>188° SUNBURST ARCH · W01–W52</span><span style="color:var(--vermilion);">GEMMA 4</span></div>
+        </div><span class="media-corner-badge"><span class="media-corner-dot"></span>LIVE APP</span>`;
+      }
+      if (app.visualType === 'pocket-diary') {
+        const iconSvg = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="#071739"/><path d="M23 48V29c0-5 4-8 10-8 8 0 14 4 17 10 3-6 9-10 17-10 6 0 10 3 10 8v19z" fill="#FFF4E0"/><path d="M49 31h2v29h-2z" fill="#F0D8B8"/><path d="M67 27c1 4 3 6 7 7-4 1-6 3-7 7-1-4-3-6-7-7 4-1 6-3 7-7z" fill="#927AD9"/><path d="M20 44c0-3 2-5 4-5v9c8 2 18 6 26 11 8-5 18-9 26-11v-9c2 0 4 2 4 5v24c0 9-7 15-15 15H35c-8 0-15-6-15-15V44z" fill="#FA795D"/><path d="M24 49v18c0 6 5 11 11 11h30c6 0 11-5 11-11V49" fill="none" stroke="#FCD2C4" stroke-width="2" stroke-dasharray="3.5 3.5" stroke-linecap="round"/></svg>`;
+        return `<div class="vis-diary">
+          <svg class="vis-diary-canyon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="pd-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF8EF"/><stop offset="1" stop-color="#F9DCC0"/></linearGradient>
+              <linearGradient id="pd-cliff" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9825D"/><stop offset="1" stop-color="#8D4842"/></linearGradient>
+              <linearGradient id="pd-field" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B9C77C"/><stop offset="1" stop-color="#7E9A68"/></linearGradient>
+            </defs>
+            <rect width="720" height="320" fill="url(#pd-sky)"/>
+            <circle cx="583" cy="62" r="46" fill="#FFD36B" opacity="0.28"/><circle cx="583" cy="62" r="34" fill="#FFD36B"/>
+            <path d="M0 172 95 96 180 157 267 85 360 175 445 113 536 187 620 108 720 170v150H0z" fill="#F0B58E"/>
+            <path d="M0 224 88 155 151 207 239 143 310 225 399 163 485 224 576 151 651 210 720 177v143H0z" fill="#D98661"/>
+            <path d="M0 320V239l96-56 70 33 57-42 68 62 77-31 72 53 67-56 63 29 76-42 84 43v88z" fill="url(#pd-cliff)"/>
+            <path d="M0 320v-55l78-42 71 31 63-39 66 62 57-37 74 54 73-52 69 38 73-51 89 43v48z" fill="#914742" opacity=".82"/>
+            <path d="M210 320c34-39 68-67 99-77 27-9 50-4 73 17 23 21 42 42 69 60z" fill="#725247"/>
+            <path d="M320 320c22-36 37-61 52-70 15 12 31 37 57 70z" fill="#77A6A0"/>
+            <path d="M0 283c94-28 161-17 221 11 42 20 69 25 101 26H0z" fill="url(#pd-field)"/>
+            <path d="M720 320v-58c-78-13-146 8-197 34-29 15-58 23-89 24z" fill="#91A96B"/>
+            <path d="M26 301c77-20 122-16 172 2 24 9 37 14 48 17H77z" fill="#E3B768"/>
+            <path d="M671 281c-45 2-83 17-123 39h123z" fill="#D8955F"/>
+            <g fill="#6E8F62"><path d="m44 290 8-30 7 30 14-18-8 24z"/><path d="m112 305 8-36 8 36 15-19-8 25z"/><path d="m610 300 8-38 8 38 16-21-9 27z"/><path d="m668 290 8-43 8 43 15-22-9 28z"/></g>
+          </svg>
+          <div class="vis-diary-twilight"></div>
+          <div class="vis-diary-cloud"></div>
+          <div class="vis-diary-cloud vis-diary-cloud--2"></div>
+          <div class="vis-diary-icon-badge" title="Pocket Diary">${iconSvg}</div>
+          <div class="vis-diary-stage">
+            <div class="vis-diary-sheet">
+              <div class="vis-diary-top"><span>TODAY · COZY NIGHT</span><span>● GEMMA 4</span></div>
+              <p class="vis-diary-lines">Spoke my evening thoughts aloud — shaped locally with a sticker from tonight<span class="vis-cursor-blink"></span></p>
+              <svg class="vis-diary-sticker" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M22 44 L29 17 C30 14 33 12 36 12 H44 C47 12 50 14 51 17 L58 44 C59 47 57 50 54 50 H48 V60 H54 C57 60 59 62 59 65 C59 68 57 70 54 70 H26 C23 70 21 68 21 65 C21 62 23 60 26 60 H32 V50 H26 C23 50 21 47 22 44 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+                <ellipse cx="40" cy="48" rx="16" ry="7" fill="#FFE09A" opacity="0.7"/>
+                <path d="M26 44 L32 20 C32.6 17.8 34.4 16.5 36.6 16.5 H43.4 C45.6 16.5 47.4 17.8 48 20 L54 44 Z" fill="#FA795D" stroke="#2B211E" stroke-width="2" stroke-linejoin="round"/>
+                <rect x="37.5" y="44" width="5" height="17" fill="#D9A36B" stroke="#2B211E" stroke-width="1.8"/>
+                <rect x="27" y="61" width="26" height="5.5" rx="2.75" fill="#725247" stroke="#2B211E" stroke-width="1.8"/>
+                <circle cx="57" cy="22" r="3" fill="#927AD9"/>
+              </svg>
+            </div>
+            <div class="vis-diary-orb-bar"><span class="vis-diary-orb"><span class="vis-diary-orb-dot"></span>VOICE &amp; STICKERS</span><span style="color:var(--sage);">0KB CLOUD</span></div>
+          </div>
+        </div><span class="media-corner-badge"><span class="media-corner-dot"></span>GEMMA 4</span>`;
+      }
+      if (app.visualType === 'eloquent-edge') {
+        return `<div class="vis-eloquent">
+          <div class="vis-eloquent-card">
+            <p class="vis-eloquent-raw">&ldquo;<span class="vis-diff-del">uh basically</span> I <span class="vis-diff-del">just kinda</span> want to ship this update cleanly today.&rdquo;</p>
+            <p class="vis-eloquent-clean">&ldquo;<span class="vis-diff-add">Let&rsquo;s ship this update cleanly today.</span>&rdquo;</p>
+          </div>
+          <div class="vis-eloquent-floaty">
+            <span style="display:inline-flex;align-items:center;gap:0.5rem;"><span class="vis-eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>VOICE CANVAS · DIFF POLISH</span>
+            <span style="color:var(--sage);">-4 FILLERS</span>
+          </div>
+        </div><span class="media-corner-badge"><span class="media-corner-dot"></span>ON-DEVICE</span>`;
+      }
+      return `<div class="vis-surf">
+        <svg class="vis-surf-svg" viewBox="0 0 380 112" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <line x1="68" y1="56" x2="150" y2="56" stroke="rgba(255,91,69,0.75)" stroke-width="2" class="surf-flow-dash" />
+          <line x1="230" y1="56" x2="306" y2="30" stroke="rgba(146,180,167,0.75)" stroke-width="1.8" class="surf-flow-dash" />
+          <line x1="230" y1="56" x2="306" y2="82" stroke="rgba(255,255,255,0.45)" stroke-width="1.8" class="surf-flow-dash" />
+          <rect x="12" y="38" width="58" height="36" rx="10" fill="#18181b" stroke="rgba(255,255,255,0.2)" stroke-width="1.4" />
+          <text x="41" y="54" text-anchor="middle" fill="#ff5b45" font-family="monospace" font-size="7.5" font-weight="700">CRON</text>
+          <text x="41" y="65" text-anchor="middle" fill="rgba(244,244,245,0.7)" font-family="monospace" font-size="6.5">FLOW</text>
+          <rect x="148" y="30" width="84" height="52" rx="13" fill="#09090b" stroke="#ff5b45" stroke-width="2" />
+          <text x="190" y="53" text-anchor="middle" fill="#ffffff" font-family="Orbitron, sans-serif" font-size="9" font-weight="800">GEMMA 4</text>
+          <text x="190" y="67" text-anchor="middle" fill="#92b4a7" font-family="monospace" font-size="6.8">ROUTER · E2B</text>
+          <rect x="304" y="14" width="66" height="32" rx="9" fill="#18181b" stroke="#92b4a7" stroke-width="1.4" />
+          <text x="337" y="33" text-anchor="middle" fill="#d4ebe2" font-family="monospace" font-size="7.5" font-weight="700">VAULT</text>
+          <rect x="304" y="66" width="66" height="32" rx="9" fill="#18181b" stroke="rgba(255,255,255,0.28)" stroke-width="1.4" />
+          <text x="337" y="85" text-anchor="middle" fill="#f4f4f5" font-family="monospace" font-size="7.5" font-weight="700">CANVAS</text>
+        </svg>
+        <div class="vis-surf-bar"><span>THINKING ROUTER · LOCAL VAULT</span><span style="color:var(--vermilion);">E2B READY</span></div>
+      </div><span class="media-corner-badge"><span class="media-corner-dot"></span>AGENT OS</span>`;
+    }
+
+    function renderProducts(openModal) {
+      const grid = document.getElementById('products-grid');
+      grid.innerHTML = APPS.map((app) => {
+        const isFlag = app.status === 'FLAGSHIP' || app.status === 'LIVE NOW';
+        let primaryActions = '';
+        if (app.webAppUrl) {
+          primaryActions = `
+            <a href="${app.webAppUrl}" class="playstore-btn" data-cursor-expand>${LAUNCH_ICON}<span>Launch App</span></a>
+            ${app.apkUrl ? `<a href="${app.apkUrl}" target="_blank" rel="noopener noreferrer" class="card-specs-btn" data-cursor-expand>APK</a>` : ''}
+          `;
+        } else if (app.apkUrl) {
+          primaryActions = `<a href="${app.apkUrl}" target="_blank" rel="noopener noreferrer" class="playstore-btn" data-cursor-expand>${LAUNCH_ICON}<span>Download APK</span></a>`;
+        } else if (app.playStoreUrl) {
+          primaryActions = `<a href="${app.playStoreUrl}" target="_blank" rel="noopener noreferrer" class="playstore-btn" data-cursor-expand>${PLAY_ICON}<span>Google Play</span></a>`;
+        } else {
+          primaryActions = `<button type="button" class="playstore-btn" data-play-soon="${app.id}" data-cursor-expand>${PLAY_ICON}<span>Play Store</span></button>`;
+        }
+        return `
+          <article class="product-card">
+            <div class="product-media">${renderCardMedia(app)}</div>
+            <div class="product-body">
+              <div class="product-meta">
+                <span class="product-cat">${app.code} // ${app.category}</span>
+                <span class="product-status ${isFlag ? 'product-status--flagship' : ''}">${app.status}</span>
+              </div>
+              <h3 class="product-title">${app.title}</h3>
+              <p class="product-desc">${app.description}</p>
+              <div class="product-tags">${app.tags.map((t) => `<span class="product-tag">${t}</span>`).join('')}</div>
+              <div class="product-actions">
+                ${primaryActions}
+                <button type="button" class="card-specs-btn" data-open-spec="${app.id}" data-cursor-expand>Specs +</button>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+
+      grid.querySelectorAll('[data-open-spec]').forEach((b) => b.addEventListener('click', () => openModal(APPS.find((a) => a.id === Number(b.dataset.openSpec)), false)));
+      grid.querySelectorAll('[data-play-soon]').forEach((b) => b.addEventListener('click', () => openModal(APPS.find((a) => a.id === Number(b.dataset.playSoon)), true)));
+
+      const strip = document.getElementById('lab-strip');
+      if (strip) {
+        strip.innerHTML = `<span class="lab-strip-label">ALSO IN ZONAR LAB</span><div class="lab-strip-items">${LAB_PROJECTS.map((it) => `<div class="lab-item"><span class="lab-item-name">${it.name}</span><span class="lab-item-blurb">${it.blurb}</span></div>`).join('')}</div><a href="#contact" class="lab-strip-cta" data-cursor-expand>Ask About Early Access &rarr;</a>`;
+      }
+    }
+
+    function renderPillars() {
+      const root = document.getElementById('pillars-list');
+      root.innerHTML = PILLARS.map((p) => `<article class="pillar-item" data-pillar><div class="pillar-top"><span class="pillar-index">${p.index}</span><h3 class="pillar-title">${p.title}</h3></div><p class="pillar-desc">${p.desc}</p><div class="ticker-wrap"><div class="ticker-track">${[...p.tags, ...p.tags].map((t) => `<span class="ticker-tag">${t}</span>`).join('')}</div></div></article>`).join('');
+      const obs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-visible'); obs.unobserve(e.target); } }), { threshold: 0.15 });
+      root.querySelectorAll('[data-pillar]').forEach((el) => obs.observe(el));
+    }
+
+    function prefillContactForApp(title) {
+      const map = { 'WRAP ANYTHING': 'Wrap Anything', 'POCKET DIARY': 'Pocket Diary', 'ELOQUENT EDGE': 'Eloquent Edge', 'GEMMA SURF': 'Gemma Surf' };
+      const targetTopic = map[title] || 'Custom AI App';
+      document.getElementById('contact-topic').value = targetTopic;
+      document.querySelectorAll('.topic-chip').forEach((c) => c.classList.toggle('is-selected', c.dataset.topic === targetTopic));
+      const msg = document.getElementById('contact-message');
+      if (msg && !msg.value.trim()) msg.value = `Hi Zonar! Please notify me when ${title} goes live on the Google Play Store.`;
+      document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function initSpecModal() {
+      const bd = document.getElementById('spec-modal-backdrop');
+      let curTitle = '';
+      const close = () => { bd.classList.remove('is-open'); bd.setAttribute('aria-hidden', 'true'); };
+      document.getElementById('spec-close-btn').addEventListener('click', close);
+      bd.addEventListener('click', (e) => { if (e.target === bd) close(); });
+      document.getElementById('spec-request-btn').addEventListener('click', () => { close(); prefillContactForApp(curTitle); });
+      return (app, fromPlay) => {
+        curTitle = app.title;
+        document.getElementById('spec-modal-code').textContent = `APP ${app.code} // ${app.status}`;
+        document.getElementById('spec-modal-title').textContent = app.title;
+        document.getElementById('spec-modal-desc').textContent = app.description;
+        document.getElementById('spec-modal-grid').innerHTML = Object.entries(app.specs).map(([k, v]) => `<div class="spec-cell"><div class="spec-cell-k">${k.replace(/([A-Z])/g, ' $1')}</div><div class="spec-cell-v">${v}</div></div>`).join('');
+        document.getElementById('spec-play-note').textContent = app.webAppUrl
+          ? `${app.title} is live now — launch it directly in your browser or download the Android APK from the card.`
+          : fromPlay
+            ? `Google Play Store download link for ${app.title} is dropping soon. Leave your email below and get notified the moment it goes live.`
+            : `Built offline-first by Zonar Solutions. Google Play Store link coming soon.`;
+        bd.classList.add('is-open'); bd.setAttribute('aria-hidden', 'false');
+      };
+    }
+
+    function initContact() {
+      const iconFor = (k) => k === 'mail' ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>` : k === 'github' ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>` : k === 'linkedin' ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>` : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`;
+      document.getElementById('socials-grid').innerHTML = STUDIO_CONFIG.socials.map((s) => `<a href="${s.href}" ${s.href.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''} class="social-card" data-cursor-expand><div class="social-card-top"><div class="social-icon-box">${iconFor(s.icon)}</div><svg class="social-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h10v10M7 17 17 7"/></svg></div><div><p class="social-name">${s.name}</p><p class="social-label">${s.label}</p></div></a>`).join('');
+
+      const topicInput = document.getElementById('contact-topic'), nameInput = document.getElementById('contact-name'), emailInput = document.getElementById('contact-email'), msgInput = document.getElementById('contact-message'), fallback = document.getElementById('mailto-fallback'), fb = document.getElementById('form-feedback');
+      const buildMailto = () => `mailto:${STUDIO_CONFIG.email}?subject=${encodeURIComponent(`[Zonar Solutions — ${topicInput.value}] Message from ${nameInput.value.trim() || 'Website Visitor'}`)}&body=${encodeURIComponent(`${msgInput.value.trim() || 'Hi Zonar,'}\n\n---\nName: ${nameInput.value.trim() || 'N/A'}\nReply Email: ${emailInput.value.trim() || 'N/A'}\nTopic: ${topicInput.value}`)}`;
+      const sync = () => (fallback.href = buildMailto());
+      document.querySelectorAll('.topic-chip').forEach((c) => c.addEventListener('click', () => { document.querySelectorAll('.topic-chip').forEach((x) => x.classList.remove('is-selected')); c.classList.add('is-selected'); topicInput.value = c.dataset.topic; sync(); }));
+      [nameInput, emailInput, msgInput].forEach((el) => el.addEventListener('input', sync));
+      document.getElementById('copy-email-btn').addEventListener('click', async () => { try { await navigator.clipboard.writeText(STUDIO_CONFIG.email); document.getElementById('copy-email-btn').textContent = 'Copied!'; setTimeout(() => (document.getElementById('copy-email-btn').textContent = 'Copy Email'), 2000); } catch { document.getElementById('copy-email-btn').textContent = STUDIO_CONFIG.email; } });
+      document.getElementById('contact-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!nameInput.value.trim() || !emailInput.value.trim() || !msgInput.value.trim()) { fb.className = 'form-feedback is-visible is-info'; fb.textContent = 'Please fill in your name, email, and message before sending.'; return; }
+        const btn = document.getElementById('contact-submit-btn'), lbl = document.getElementById('contact-submit-label');
+        btn.disabled = true; lbl.textContent = 'Sending...';
+        try {
+          const res = await fetch(`https://formsubmit.co/ajax/${STUDIO_CONFIG.email}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ name: nameInput.value.trim(), email: emailInput.value.trim(), topic: topicInput.value, message: msgInput.value.trim(), _subject: `[Zonar Solutions — ${topicInput.value}] New message from ${nameInput.value.trim()}`, _template: 'table', _captcha: 'false' }) });
+          if (!res.ok) throw new Error();
+          fb.className = 'form-feedback is-visible is-success'; fb.textContent = `Message sent directly to ${STUDIO_CONFIG.email}!`; e.target.reset();
+        } catch {
+          fb.className = 'form-feedback is-visible is-info'; fb.innerHTML = `Outbound form dispatch is paused in this preview (it sends directly once live) — <a href="${buildMailto()}" style="text-decoration:underline;color:#fff;font-weight:700;">open your email app</a> to send right now.`;
+        } finally { btn.disabled = false; lbl.textContent = 'Send Message'; }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initCustomCursor();
+      initHeaderAndNav();
+      const physics = initHeroPhysics();
+      initHeroOrbital(() => physics.reassemble());
+      const openModal = initSpecModal();
+      renderProducts(openModal);
+      renderPillars();
+      initContact();
+      const obs = new IntersectionObserver((es) => {
+        const vis = es.filter((e) => e.isIntersecting);
+        if (vis.length) {
+          vis.sort((a, b) => Math.abs(a.boundingClientRect.top) - Math.abs(b.boundingClientRect.top));
+          document.body.setAttribute('data-nav-tone', vis[0].target.getAttribute('data-section-tone') || 'dark');
+        }
+      }, { rootMargin: '-10% 0px -75% 0px' });
+      document.querySelectorAll('[data-section-tone]').forEach((s) => obs.observe(s));
+    });
+  </script>
+</body>
+</html>
